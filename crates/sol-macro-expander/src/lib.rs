@@ -9,7 +9,7 @@
 
 pub mod expand;
 mod utils;
-#[cfg(feature = "json")]
+#[cfg(any(feature = "json", feature = "sonic-rs"))]
 mod verbatim;
 
 extern crate syn_solidity as ast;

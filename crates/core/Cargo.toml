@@ -34,6 +34,7 @@ alloy-sol-types = { workspace = true, optional = true }
 alloy-rlp = { workspace = true, optional = true }
 
 [features]
+sonic-rs = ["alloy-sol-types?/sonic-rs", "alloy-json-abi?/sonic-rs"]
 default = [
     "std",
     "alloy-primitives/default",

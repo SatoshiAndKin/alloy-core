@@ -52,6 +52,7 @@ borsh = { version = "1.5", default-features = false }
 # serde
 serde = { version = "1.0", default-features = false, features = ["alloc"] }
 serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
+sonic-rs = "0.5.12"
 
 # schemars
 schemars = { version = "1", default-features = false }
