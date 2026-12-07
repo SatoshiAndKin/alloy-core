@@ -32,7 +32,7 @@ mod ty;
 mod udt;
 mod var_def;
 
-#[cfg(feature = "json")]
+#[cfg(any(feature = "json", feature = "sonic-rs"))]
 mod to_abi;
 
 /// The limit for the number of times to resolve a type.

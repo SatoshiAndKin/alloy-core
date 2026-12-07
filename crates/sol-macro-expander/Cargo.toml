@@ -42,4 +42,5 @@ tiny-keccak = { workspace = true, features = ["keccak"] }
 alloy-json-abi = { workspace = true, optional = true }
 
 [features]
+sonic-rs = ["dep:alloy-json-abi", "alloy-sol-macro-input/sonic-rs"]
 json = ["dep:alloy-json-abi", "alloy-sol-macro-input/json"]

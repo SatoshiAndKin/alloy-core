@@ -14,7 +14,7 @@ pub enum SolInputKind {
     /// Solidity file or snippet.
     Sol(ast::File),
     /// JSON ABI file
-    #[cfg(feature = "json")]
+    #[cfg(any(feature = "json", feature = "sonic-rs"))]
     Json(Ident, alloy_json_abi::ContractObject),
 }
 
@@ -143,7 +143,7 @@ impl SolInput {
         } else if (s.starts_with('{') && s.ends_with('}'))
             || (s.starts_with('[') && s.ends_with(']'))
         {
-            #[cfg(feature = "json")]
+            #[cfg(any(feature = "json", feature = "sonic-rs"))]
             {
                 let json = alloy_json_abi::ContractObject::from_json_with(
                     s,
@@ -154,7 +154,7 @@ impl SolInput {
                 let name = name.ok_or_else(|| Error::new(span, "need a name for JSON ABI"))?;
                 Ok(Self { attrs, path, kind: SolInputKind::Json(name, json) })
             }
-            #[cfg(not(feature = "json"))]
+            #[cfg(not(any(feature = "json", feature = "sonic-rs")))]
             {
                 let msg = "JSON support must be enabled with the \"json\" feature";
                 Err(Error::new(span, msg))

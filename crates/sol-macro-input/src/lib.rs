@@ -20,7 +20,7 @@ pub use input::{SolInput, SolInputKind};
 mod expander;
 pub use expander::SolInputExpander;
 
-#[cfg(feature = "json")]
+#[cfg(any(feature = "json", feature = "sonic-rs"))]
 mod json;
-#[cfg(feature = "json")]
+#[cfg(any(feature = "json", feature = "sonic-rs"))]
 pub use json::tokens_for_sol;
