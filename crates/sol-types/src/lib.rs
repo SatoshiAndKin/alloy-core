@@ -21,9 +21,9 @@ pub mod abi;
 mod errors;
 pub use errors::{Error, Result};
 
-#[cfg(feature = "json")]
+#[cfg(any(feature = "json", feature = "sonic-rs"))]
 mod ext;
-#[cfg(feature = "json")]
+#[cfg(any(feature = "json", feature = "sonic-rs"))]
 pub use ext::JsonAbiExt;
 
 mod impl_core;
@@ -79,7 +79,7 @@ pub mod private {
     pub use Option::{None, Some};
     pub use Result::{Err, Ok};
 
-    #[cfg(feature = "json")]
+    #[cfg(any(feature = "json", feature = "sonic-rs"))]
     pub use alloy_json_abi;
 
     /// An ABI-encodable is any type that may be encoded via a given `SolType`.
@@ -127,7 +127,7 @@ pub mod private {
     ///
     /// The macro emits each item as promoted constant data and converts it with a single
     /// non-generic call, instead of expanding a full owned literal for every item.
-    #[cfg(feature = "json")]
+    #[cfg(any(feature = "json", feature = "sonic-rs"))]
     mod static_abi {
         use alloc::vec::Vec;
         use alloy_json_abi::{
@@ -238,7 +238,7 @@ pub mod private {
         }
     }
 
-    #[cfg(feature = "json")]
+    #[cfg(any(feature = "json", feature = "sonic-rs"))]
     pub use static_abi::*;
 
     #[inline(never)]

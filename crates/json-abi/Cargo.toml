@@ -26,6 +26,7 @@ alloy-primitives = { workspace = true, features = ["serde"] }
 alloy-sol-type-parser = { workspace = true, features = ["serde"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, optional = true }
+sonic-rs = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion.workspace = true
@@ -34,6 +35,7 @@ pretty_assertions.workspace = true
 serde_json.workspace = true
 
 [features]
+sonic-rs = ["std", "dep:sonic-rs"]
 default = ["std"]
 std = [
     "serde/std",

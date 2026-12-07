@@ -105,25 +105,30 @@ impl JsonAbi {
 
     /// Parse a JSON string into an ABI object.
     ///
-    /// This is a convenience wrapper around [`serde_json::from_str`].
-    #[cfg(feature = "serde_json")]
+    /// The selected JSON backend parses the ABI.
+    #[cfg(any(feature = "serde_json", feature = "sonic-rs"))]
     #[inline]
-    pub fn from_json_str(json: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_str(json)
+    pub fn from_json_str(json: &str) -> Result<Self, crate::json::Error> {
+        crate::json::from_str(json)
     }
 
     /// Loads contract from a JSON [Reader](std::io::Read).
     ///
-    /// This is a convenience wrapper around [`serde_json::from_str`].
-    #[cfg(all(feature = "std", feature = "serde_json"))]
-    pub fn load<T: std::io::Read>(mut reader: T) -> Result<Self, serde_json::Error> {
-        // https://docs.rs/serde_json/latest/serde_json/fn.from_reader.html
-        // serde_json docs recommend buffering the whole reader to a string
-        // This also prevents a borrowing issue when deserializing from a reader
-        let mut json = String::with_capacity(1024);
-        reader.read_to_string(&mut json).map_err(serde_json::Error::io)?;
+    /// The selected JSON backend parses the ABI.
+    #[cfg(all(feature = "std", any(feature = "serde_json", feature = "sonic-rs")))]
+    pub fn load<T: std::io::Read>(reader: T) -> Result<Self, crate::json::Error> {
+        #[cfg(feature = "sonic-rs")]
+        {
+            sonic_rs::from_reader(reader)
+        }
 
-        Self::from_json_str(&json)
+        #[cfg(not(feature = "sonic-rs"))]
+        {
+            let mut json = String::new();
+            let mut reader = reader;
+            reader.read_to_string(&mut json).map_err(serde_json::Error::io)?;
+            Self::from_json_str(&json)
+        }
     }
 
     /// Returns the total number of items (of any type).
@@ -514,13 +519,13 @@ impl<'de> Deserialize<'de> for ContractObject {
     }
 }
 
-#[cfg(feature = "serde_json")]
+#[cfg(any(feature = "serde_json", feature = "sonic-rs"))]
 impl ContractObject {
     /// Ignores unlinked bytecode when deserializing the artifact and returns the
     /// [`ContractObject`].
     ///
     /// Unlinked bytecode can be identified by the presence of the `__$` and `$__` placeholders.
-    pub fn from_json(s: &str) -> Result<Self, serde_json::Error> {
+    pub fn from_json(s: &str) -> Result<Self, crate::json::Error> {
         Self::from_json_with(s, true)
     }
 
@@ -530,9 +535,9 @@ impl ContractObject {
     pub fn from_json_with(
         s: &str,
         ignore_unlinked_bytecode: bool,
-    ) -> Result<Self, serde_json::Error> {
+    ) -> Result<Self, crate::json::Error> {
         let visitor = ContractObjectVisitor { ignore_unlinked_bytecode };
-        serde_json::Deserializer::from_str(s).deserialize_any(visitor)
+        crate::json::Deserializer::from_str(s).deserialize_any(visitor)
     }
 }
 // Modified from `ethers_core::abi::raw`:
