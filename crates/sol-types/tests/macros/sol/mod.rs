@@ -4,7 +4,7 @@ use alloy_sol_types::{
     abi::AbiDecoderConfig, sol,
 };
 use serde::Serialize;
-use serde_json::Value;
+use sonic_rs::Value;
 
 #[cfg(feature = "json")]
 mod abi;
@@ -458,11 +458,9 @@ fn struct_field_attrs() {
     }
 
     assert_eq!(
-        serde_json::from_str::<Value>(
-            serde_json::to_string(&MyStruct::default()).unwrap().as_str()
-        )
-        .unwrap()["a"],
-        Value::Null
+        sonic_rs::from_str::<Value>(sonic_rs::to_string(&MyStruct::default()).unwrap().as_str())
+            .unwrap()["a"],
+        Value::new_null()
     );
 }
 
@@ -480,7 +478,7 @@ fn enum_variant_attrs() {
     }
 
     assert_eq!(MyEnum::default(), MyEnum::B);
-    assert!(serde_json::to_string(&MyEnum::C).is_err());
+    assert!(sonic_rs::to_string(&MyEnum::C).is_err());
 }
 
 #[test]

@@ -29,7 +29,7 @@ winnow.workspace = true
 serde = { workspace = true, optional = true, features = ["derive"] }
 
 [dev-dependencies]
-serde_json.workspace = true
+sonic-rs.workspace = true
 
 [features]
 default = ["std"]

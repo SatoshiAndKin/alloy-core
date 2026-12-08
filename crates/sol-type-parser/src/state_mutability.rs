@@ -92,10 +92,10 @@ impl StateMutability {
 /// }
 ///
 /// let json = r#"{"constant":true,"payable":false}"#;
-/// let ms = serde_json::from_str::<MyStruct>(json).expect("failed deserializing");
+/// let ms = sonic_rs::from_str::<MyStruct>(json).expect("failed deserializing");
 /// assert_eq!(ms.state_mutability, StateMutability::View);
 ///
-/// let reserialized = serde_json::to_string(&ms).expect("failed reserializing");
+/// let reserialized = sonic_rs::to_string(&ms).expect("failed reserializing");
 /// assert_eq!(reserialized, r#"{"stateMutability":"view"}"#);
 /// ```
 #[cfg(feature = "serde")]
@@ -167,10 +167,10 @@ mod tests {
     #[test]
     fn test_compat() {
         let test = |expect: StateMutability, json: &str| {
-            let compat = serde_json::from_str::<CompatTest>(json).expect(json);
+            let compat = sonic_rs::from_str::<CompatTest>(json).expect(json);
             assert_eq!(compat.sm, expect, "{json:?}");
 
-            let re_ser = serde_json::to_string(&compat).expect(json);
+            let re_ser = sonic_rs::to_string(&compat).expect(json);
             let expect = format!(r#"{{"stateMutability":"{}"}}"#, expect.as_json_str());
             assert_eq!(re_ser, expect, "{json:?}");
         };
@@ -193,7 +193,7 @@ mod tests {
         test(StateMutability::NonPayable, r#"{"constant":false,"payable":false}"#);
 
         let json = r#"{"constant":true,"payable":true}"#;
-        let e = serde_json::from_str::<CompatTest>(json).unwrap_err().to_string();
+        let e = sonic_rs::from_str::<CompatTest>(json).unwrap_err().to_string();
         assert!(e.contains(COMPAT_ERROR), "{e:?}");
     }
 }
