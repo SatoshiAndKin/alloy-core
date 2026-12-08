@@ -24,7 +24,7 @@ let path = "path/to/abi.json";
 let json = std::fs::read_to_string(path).unwrap();
 # );
 # let json = "[]";
-let abi: JsonAbi = serde_json::from_str(&json).unwrap();
+let abi: JsonAbi = sonic_rs::from_str(&json).unwrap();
 for item in abi.items() {
     println!("{item:?}");
 }

@@ -106,7 +106,7 @@ impl JsonAbi {
     /// Parse a JSON string into an ABI object.
     ///
     /// The selected JSON backend parses the ABI.
-    #[cfg(any(feature = "serde_json", feature = "sonic-rs"))]
+    #[cfg(feature = "sonic-rs")]
     #[inline]
     pub fn from_json_str(json: &str) -> Result<Self, crate::json::Error> {
         crate::json::from_str(json)
@@ -115,20 +115,9 @@ impl JsonAbi {
     /// Loads contract from a JSON [Reader](std::io::Read).
     ///
     /// The selected JSON backend parses the ABI.
-    #[cfg(all(feature = "std", any(feature = "serde_json", feature = "sonic-rs")))]
+    #[cfg(feature = "sonic-rs")]
     pub fn load<T: std::io::Read>(reader: T) -> Result<Self, crate::json::Error> {
-        #[cfg(feature = "sonic-rs")]
-        {
-            sonic_rs::from_reader(reader)
-        }
-
-        #[cfg(not(feature = "sonic-rs"))]
-        {
-            let mut json = String::new();
-            let mut reader = reader;
-            reader.read_to_string(&mut json).map_err(serde_json::Error::io)?;
-            Self::from_json_str(&json)
-        }
+        sonic_rs::from_reader(reader)
     }
 
     /// Returns the total number of items (of any type).
@@ -519,7 +508,7 @@ impl<'de> Deserialize<'de> for ContractObject {
     }
 }
 
-#[cfg(any(feature = "serde_json", feature = "sonic-rs"))]
+#[cfg(feature = "sonic-rs")]
 impl ContractObject {
     /// Ignores unlinked bytecode when deserializing the artifact and returns the
     /// [`ContractObject`].

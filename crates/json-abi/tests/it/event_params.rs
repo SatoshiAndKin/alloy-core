@@ -8,7 +8,7 @@ fn event_param_deserialization() {
             "indexed": true
         }"#;
 
-    let deserialized: EventParam = serde_json::from_str(s).unwrap();
+    let deserialized: EventParam = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -21,7 +21,7 @@ fn event_param_deserialization() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -48,7 +48,7 @@ fn event_param_tuple_deserialization() {
             ]
         }"#;
 
-    let deserialized: EventParam = serde_json::from_str(s).unwrap();
+    let deserialized: EventParam = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -79,7 +79,7 @@ fn event_param_tuple_deserialization() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn event_param_tuple_array_deserialization() {
             "type": "tuple"
         }"#;
 
-    let deserialized: EventParam = serde_json::from_str(s).unwrap();
+    let deserialized: EventParam = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -268,5 +268,5 @@ fn event_param_tuple_array_deserialization() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }

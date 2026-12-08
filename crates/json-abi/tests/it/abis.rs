@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 fn empty() {
     let json = "[]";
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -42,7 +42,7 @@ fn constructor() {
         ]
     "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -98,7 +98,7 @@ fn functions() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -175,7 +175,7 @@ fn functions_overloads() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -249,7 +249,7 @@ fn events() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -326,7 +326,7 @@ fn events_overload() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -404,7 +404,7 @@ fn errors() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -493,7 +493,7 @@ fn errors_overload() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -551,7 +551,7 @@ fn receive() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -579,7 +579,7 @@ fn fallback() {
             ]
         "#;
 
-    let deserialized: JsonAbi = serde_json::from_str(json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -599,7 +599,7 @@ fn fallback() {
 #[test]
 fn one_contract() {
     let test_contract_json = include_str!("../abi/TestContract.json");
-    let deserialized: JsonAbi = serde_json::from_str(test_contract_json).unwrap();
+    let deserialized: JsonAbi = sonic_rs::from_str(test_contract_json).unwrap();
 
     // Default config, generates the struct in a library
     let sol_interface = deserialized.to_sol("TestContract", Default::default());
@@ -648,7 +648,7 @@ interface TestContract {
 
 #[test]
 fn known_enum_definitions() {
-    let abi = serde_json::from_str::<JsonAbi>(
+    let abi = sonic_rs::from_str::<JsonAbi>(
         r#"[
             {
                 "type": "function",
@@ -704,7 +704,7 @@ fn known_enum_definitions() {
 
 #[test]
 fn conflicting_enum_definitions_fall_back_to_udvt() {
-    let abi = serde_json::from_str::<JsonAbi>(
+    let abi = sonic_rs::from_str::<JsonAbi>(
         r#"[{
             "type": "function",
             "name": "useValues",
@@ -729,7 +729,7 @@ fn conflicting_enum_definitions_fall_back_to_udvt() {
 
 #[test]
 fn invalid_enum_definitions_fall_back_to_udvt() {
-    let abi = serde_json::from_str::<JsonAbi>(
+    let abi = sonic_rs::from_str::<JsonAbi>(
         r#"[{
             "type": "function",
             "name": "useValue",
@@ -752,7 +752,7 @@ fn invalid_enum_definitions_fall_back_to_udvt() {
 
 #[test]
 fn flattened_conflicting_enum_definitions_fall_back_to_udvt() {
-    let abi = serde_json::from_str::<JsonAbi>(
+    let abi = sonic_rs::from_str::<JsonAbi>(
         r#"[{
             "type": "function",
             "name": "useValues",

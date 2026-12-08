@@ -664,7 +664,7 @@ mod tests {
     use super::*;
 
     #[test]
-    #[cfg(all(feature = "std", feature = "serde_json"))]
+    #[cfg(feature = "sonic-rs")]
     fn param_from_json() {
         let param = r#"{
             "internalType": "string",
@@ -678,15 +678,15 @@ mod tests {
             components: vec![],
         };
 
-        assert_eq!(serde_json::from_str::<Param>(param).unwrap(), expected);
+        assert_eq!(sonic_rs::from_str::<Param>(param).unwrap(), expected);
 
-        let param_value = serde_json::from_str::<serde_json::Value>(param).unwrap();
-        assert_eq!(serde_json::from_value::<Param>(param_value).unwrap(), expected);
+        let param_value = sonic_rs::from_str::<sonic_rs::Value>(param).unwrap();
+        assert_eq!(sonic_rs::from_value::<Param>(&param_value).unwrap(), expected);
 
         #[cfg(feature = "std")]
         {
             let reader = std::io::Cursor::new(param);
-            assert_eq!(serde_json::from_reader::<_, Param>(reader).unwrap(), expected);
+            assert_eq!(sonic_rs::from_reader::<_, Param>(reader).unwrap(), expected);
         }
     }
 

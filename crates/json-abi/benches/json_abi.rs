@@ -17,19 +17,19 @@ fn serde_(g: &mut BenchmarkGroup<'_, WallTime>, name: &str, s: &str) {
     type E = ethabi::Contract;
 
     g.bench_function(format!("{name}/ser/alloy"), |b| {
-        let abi = serde_json::from_str::<A>(s).unwrap();
-        b.iter(|| serde_json::to_string(black_box(&abi)).unwrap());
+        let abi = sonic_rs::from_str::<A>(s).unwrap();
+        b.iter(|| sonic_rs::to_string(black_box(&abi)).unwrap());
     });
     g.bench_function(format!("{name}/ser/ethabi"), |b| {
-        let abi = serde_json::from_str::<E>(s).unwrap();
-        b.iter(|| serde_json::to_string(black_box(&abi)).unwrap());
+        let abi = sonic_rs::from_str::<E>(s).unwrap();
+        b.iter(|| sonic_rs::to_string(black_box(&abi)).unwrap());
     });
 
     g.bench_function(format!("{name}/de/alloy"), |b| {
-        b.iter(|| -> A { serde_json::from_str(black_box(s)).unwrap() });
+        b.iter(|| -> A { sonic_rs::from_str(black_box(s)).unwrap() });
     });
     g.bench_function(format!("{name}/de/ethabi"), |b| {
-        b.iter(|| -> E { serde_json::from_str(black_box(s)).unwrap() });
+        b.iter(|| -> E { sonic_rs::from_str(black_box(s)).unwrap() });
     });
 }
 
@@ -40,8 +40,8 @@ fn signature(c: &mut Criterion) {
 }
 
 fn signature_(g: &mut BenchmarkGroup<'_, WallTime>, name: &str, s: &str) {
-    let mut alloy = serde_json::from_str::<alloy_json_abi::Function>(s).unwrap();
-    let mut ethabi = serde_json::from_str::<ethabi::Function>(s).unwrap();
+    let mut alloy = sonic_rs::from_str::<alloy_json_abi::Function>(s).unwrap();
+    let mut ethabi = sonic_rs::from_str::<ethabi::Function>(s).unwrap();
 
     assert_eq!(alloy.selector(), ethabi.short_signature());
 
