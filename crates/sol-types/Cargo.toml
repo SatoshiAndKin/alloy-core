@@ -49,7 +49,7 @@ serde_json.workspace = true
 
 proptest.workspace = true
 rustversion = "1.0"
-trybuild = "1.0"
+trybuild = { git = "https://github.com/SatoshiAndKin/trybuild.git", rev = "87f95467da5b72a7018eb3ad7cfc67540052dae6" }
 
 [features]
 sonic-rs = ["dep:alloy-json-abi", "alloy-sol-macro/sonic-rs"]

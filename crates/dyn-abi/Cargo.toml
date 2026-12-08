@@ -50,7 +50,7 @@ proptest = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion.workspace = true
-ethabi = "18"
+ethabi = { git = "https://github.com/SatoshiAndKin/ethabi.git", rev = "c1720c940028ed46ce06818f21059654bd048a50" }
 rand = { workspace = true, features = ["thread_rng"] }
 sonic-rs.workspace = true
 
