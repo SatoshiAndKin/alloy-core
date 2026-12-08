@@ -4,9 +4,6 @@ use proc_macro2::{Ident, TokenStream, TokenTree};
 use quote::quote;
 use syn::{AttrStyle, Result};
 
-#[cfg(not(feature = "sonic-rs"))]
-use serde_json as json_codec;
-#[cfg(feature = "sonic-rs")]
 use sonic_rs as json_codec;
 
 impl SolInput {

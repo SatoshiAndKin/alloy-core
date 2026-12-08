@@ -18,7 +18,7 @@ fn operation() {
             "stateMutability": "nonpayable"
         }"#;
 
-    let deserialized: AbiItem<'static> = serde_json::from_str(s).unwrap();
+    let deserialized: AbiItem<'static> = sonic_rs::from_str(s).unwrap();
 
     #[allow(deprecated)]
     let function = Function {
@@ -34,8 +34,8 @@ fn operation() {
     };
 
     assert_eq!(deserialized, AbiItem::Function(Cow::Owned(function)));
-    let ser = serde_json::to_string(&deserialized).unwrap();
-    let de: AbiItem<'_> = serde_json::from_str(&ser).unwrap();
+    let ser = sonic_rs::to_string(&deserialized).unwrap();
+    let de: AbiItem<'_> = sonic_rs::from_str(&ser).unwrap();
     assert_eq!(&deserialized, &de);
     assert_ser_de!(AbiItem<'_>, deserialized);
 }
@@ -79,7 +79,7 @@ fn event_operation_with_tuple_array_input() {
             "anonymous": false
         }"#;
 
-    let deserialized: AbiItem<'static> = serde_json::from_str(s).unwrap();
+    let deserialized: AbiItem<'static> = sonic_rs::from_str(s).unwrap();
 
     let event = Event {
         name: "E".to_owned(),

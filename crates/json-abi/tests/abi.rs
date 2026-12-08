@@ -1,3 +1,5 @@
+use sonic_rs::JsonContainerTrait as _;
+
 use alloy_json_abi::{AbiItem, EventParam, JsonAbi, Param, ToSolConfig};
 use pretty_assertions::assert_eq;
 use std::{
@@ -38,26 +40,26 @@ fn abi() {
 
 fn abi_test(s: &str, path: &str, run_solc: bool) {
     eprintln!("{path}");
-    let abi_items: Vec<AbiItem<'_>> = serde_json::from_str(s).unwrap();
+    let abi_items: Vec<AbiItem<'_>> = sonic_rs::from_str(s).unwrap();
     let len = abi_items.len();
 
-    let json: String = serde_json::to_string(&abi_items).unwrap();
-    let abi1: JsonAbi = serde_json::from_str(&json).unwrap();
+    let json: String = sonic_rs::to_string(&abi_items).unwrap();
+    let abi1: JsonAbi = sonic_rs::from_str(&json).unwrap();
 
-    let abi2: JsonAbi = serde_json::from_str(s).unwrap();
+    let abi2: JsonAbi = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(len, abi2.len());
     assert_eq!(abi1, abi2);
 
-    let abi_items2: Vec<AbiItem<'_>> = serde_json::from_reader(std::io::Cursor::new(s)).unwrap();
+    let abi_items2: Vec<AbiItem<'_>> = sonic_rs::from_reader(std::io::Cursor::new(s)).unwrap();
     assert_eq!(abi_items2, abi_items);
 
-    #[cfg(all(feature = "std", feature = "serde_json"))]
+    #[cfg(feature = "sonic-rs")]
     load_test(path, &abi1);
     to_sol_test(path, &abi1, run_solc);
 
-    let json: String = serde_json::to_string(&abi2).unwrap();
-    let abi3: JsonAbi = serde_json::from_str(&json).unwrap();
+    let json: String = sonic_rs::to_string(&abi2).unwrap();
+    let abi3: JsonAbi = sonic_rs::from_str(&json).unwrap();
     assert_eq!(abi2, abi3);
 
     param_tests(&abi1);
@@ -107,7 +109,7 @@ fn dedup_uses_canonical_signatures() {
     assert_eq!(events[0].inputs[0].name, "first");
 }
 
-#[cfg(all(feature = "std", feature = "serde_json"))]
+#[cfg(feature = "sonic-rs")]
 fn load_test(path: &str, abi: &JsonAbi) {
     use std::{fs::File, io::BufReader};
     let file: File = File::open(path).unwrap();
@@ -152,7 +154,7 @@ fn to_sol_test(path: &str, abi: &JsonAbi, run_solc: bool) {
         if !out.status.success() {
             panik("solc failed");
         }
-        let combined_json = match serde_json::from_str::<serde_json::Value>(stdout.trim()) {
+        let combined_json = match sonic_rs::from_str::<sonic_rs::Value>(stdout.trim()) {
             Ok(j) => j,
             Err(e) => panik(&format!("invalid JSON: {e}")),
         };
@@ -162,8 +164,8 @@ fn to_sol_test(path: &str, abi: &JsonAbi, run_solc: bool) {
             .iter()
             .find(|(k, _)| k.contains(&format!(":{name}")))
             .unwrap();
-        let solc_abi_str = serde_json::to_string(&contract["abi"]).unwrap();
-        let solc_abi: JsonAbi = serde_json::from_str(&solc_abi_str).unwrap();
+        let solc_abi_str = sonic_rs::to_string(&contract["abi"]).unwrap();
+        let solc_abi: JsonAbi = sonic_rs::from_str(&solc_abi_str).unwrap();
 
         // Note that we don't compare the ABIs directly since the conversion is lossy, e.g.
         // `internalType` fields change.
@@ -339,12 +341,12 @@ fn get_solc_version() -> Option<(u16, u16, u16)> {
 // <https://github.com/foundry-rs/foundry/issues/6815>
 #[test]
 #[cfg_attr(miri, ignore = "no fs")]
-#[cfg(all(feature = "std", feature = "serde_json"))]
+#[cfg(feature = "sonic-rs")]
 fn parse_unlinked_contract() {
     const TESTDATA_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/testdata");
     // unlinked placeholder __$7233c33f2e1e35848c685b0eb24649959e$__
     let content = fs::read_to_string(Path::new(TESTDATA_PATH).join("UnlinkedNouns.json")).unwrap();
-    let res = serde_json::from_str::<alloy_json_abi::ContractObject>(&content);
+    let res = sonic_rs::from_str::<alloy_json_abi::ContractObject>(&content);
     let err = res.unwrap_err();
     assert!(err.to_string().contains("expected bytecode, found unlinked bytecode with placeholder: 7233c33f2e1e35848c685b0eb24649959e"));
 

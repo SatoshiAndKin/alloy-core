@@ -7,7 +7,7 @@ fn param_simple() {
             "type": "address"
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -19,7 +19,7 @@ fn param_simple() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -30,7 +30,7 @@ fn param_simple_internal_type() {
             "internalType": "struct Verifier.Proof"
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -42,7 +42,7 @@ fn param_simple_internal_type() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -68,7 +68,7 @@ fn param_tuple() {
             ]
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -98,7 +98,7 @@ fn param_tuple() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -125,7 +125,7 @@ fn param_tuple_internal_type() {
             ]
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -158,7 +158,7 @@ fn param_tuple_internal_type() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -184,7 +184,7 @@ fn param_tuple_named() {
             ]
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -238,7 +238,7 @@ fn param_tuple_array() {
             ]
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -269,7 +269,7 @@ fn param_tuple_array() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -289,7 +289,7 @@ fn param_array_of_array_of_tuple() {
             ]
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
     assert_eq!(
         deserialized,
         Param {
@@ -313,7 +313,7 @@ fn param_array_of_array_of_tuple() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -337,7 +337,7 @@ fn param_tuple_fixed_array() {
             ]
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -368,7 +368,7 @@ fn param_tuple_fixed_array() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }
 
 #[test]
@@ -400,7 +400,7 @@ fn param_tuple_with_nested_tuple_arrays() {
             ]
         }"#;
 
-    let deserialized: Param = serde_json::from_str(s).unwrap();
+    let deserialized: Param = sonic_rs::from_str(s).unwrap();
 
     assert_eq!(
         deserialized,
@@ -435,5 +435,5 @@ fn param_tuple_with_nested_tuple_arrays() {
         }
     );
 
-    assert_json_eq!(s, serde_json::to_string(&deserialized).unwrap().as_str());
+    assert_json_eq!(s, sonic_rs::to_string(&deserialized).unwrap().as_str());
 }

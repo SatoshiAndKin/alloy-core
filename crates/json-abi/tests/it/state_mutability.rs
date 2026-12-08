@@ -11,7 +11,7 @@ fn state_mutability() {
             ]
         "#;
 
-    let deserialized: Vec<StateMutability> = serde_json::from_str(json).unwrap();
+    let deserialized: Vec<StateMutability> = sonic_rs::from_str(json).unwrap();
 
     assert_eq!(
         deserialized,
@@ -23,5 +23,5 @@ fn state_mutability() {
         ]
     );
 
-    assert_json_eq!(json, &serde_json::to_string(&deserialized).unwrap());
+    assert_json_eq!(json, &sonic_rs::to_string(&deserialized).unwrap());
 }

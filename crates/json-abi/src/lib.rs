@@ -43,10 +43,7 @@ pub use to_sol::ToSolConfig;
 pub(crate) mod utils;
 
 /// JSON functions and errors used by the ABI loader.
-#[cfg(any(feature = "serde_json", feature = "sonic-rs"))]
+#[cfg(feature = "sonic-rs")]
 pub mod json {
-    #[cfg(all(feature = "serde_json", not(feature = "sonic-rs")))]
-    pub use serde_json::{Deserializer, Error, from_str};
-    #[cfg(feature = "sonic-rs")]
     pub use sonic_rs::{Deserializer, Error, from_str};
 }
