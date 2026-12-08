@@ -79,7 +79,7 @@ pub struct TypedData {
     pub primary_type: String,
 
     /// The message to be signed.
-    pub message: serde_json::Value,
+    pub message: sonic_rs::Value,
 }
 
 /// `TypedData` is most likely going to be a stringified JSON object, so we have
@@ -98,7 +98,7 @@ impl<'de> Deserialize<'de> for TypedData {
             #[serde(rename = "primaryType")]
             primary_type: String,
             #[serde(default)]
-            message: serde_json::Value,
+            message: sonic_rs::Value,
         }
 
         #[allow(unknown_lints, non_local_definitions)]
@@ -122,7 +122,7 @@ impl<'de> Deserialize<'de> for TypedData {
         }
 
         match StrOrVal::deserialize(deserializer) {
-            Ok(StrOrVal::Str(s)) => serde_json::from_str(&s).map_err(serde::de::Error::custom),
+            Ok(StrOrVal::Str(s)) => sonic_rs::from_str(&s).map_err(serde::de::Error::custom),
             Ok(StrOrVal::Val(v)) => Ok(v),
             Err(e) => Err(e),
         }
@@ -141,7 +141,7 @@ impl TypedData {
             domain,
             resolver,
             primary_type: S::NAME.into(),
-            message: serde_json::to_value(s).unwrap(),
+            message: sonic_rs::to_value(s).unwrap(),
         }
     }
 
@@ -237,7 +237,7 @@ mod tests {
     use alloc::string::ToString;
     use alloy_primitives::hex;
     use alloy_sol_types::sol;
-    use serde_json::json;
+    use sonic_rs::json;
 
     #[test]
     fn test_round_trip_ser() {
@@ -249,8 +249,8 @@ mod tests {
             "domain": {},
             "message": {}
         });
-        let typed_data: TypedData = serde_json::from_value(json.clone()).unwrap();
-        let val = serde_json::to_value(typed_data).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
+        let val = sonic_rs::to_value(&typed_data).unwrap();
         assert_eq!(val, json);
     }
 
@@ -291,7 +291,7 @@ mod tests {
             "message": {}
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         let hash = typed_data.eip712_signing_hash().unwrap();
         assert_eq!(
@@ -311,7 +311,7 @@ mod tests {
             "message": {}
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         let hash = typed_data.eip712_signing_hash().unwrap();
         assert_eq!(
@@ -332,7 +332,7 @@ mod tests {
             "message": "1"
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         assert!(typed_data.hash_struct().is_err());
     }
@@ -389,7 +389,7 @@ mod tests {
             }
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         let hash = typed_data.eip712_signing_hash().unwrap();
         assert_eq!(
@@ -439,7 +439,7 @@ mod tests {
             }
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         let hash = typed_data.eip712_signing_hash().unwrap();
         assert_eq!(
@@ -493,7 +493,7 @@ mod tests {
             }
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         let hash = typed_data.eip712_signing_hash().unwrap();
         assert_eq!(
@@ -562,7 +562,7 @@ mod tests {
             }
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         assert_eq!(typed_data.eip712_signing_hash(), Err(Error::CircularDependency("Mail".into())));
     }
@@ -681,7 +681,7 @@ mod tests {
             }
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
 
         let hash = typed_data.eip712_signing_hash().unwrap();
         assert_eq!(
@@ -786,7 +786,7 @@ mod tests {
             }
         });
 
-        let typed_data: TypedData = serde_json::from_value(json).unwrap();
+        let typed_data: TypedData = sonic_rs::from_value(&json).unwrap();
         let _hash = typed_data.eip712_signing_hash().unwrap();
     }
 
@@ -810,7 +810,7 @@ mod tests {
                     "whatever": "hi"
                 }
             });
-            serde_json::from_value::<TypedData>(json).unwrap()
+            sonic_rs::from_value::<TypedData>(&json).unwrap()
         };
 
         // Valid syntax.
@@ -870,7 +870,7 @@ mod tests {
             "primaryType": "User",
             "domain": {}
         });
-        let typed_data = serde_json::from_value::<TypedData>(json).unwrap();
+        let typed_data = sonic_rs::from_value::<TypedData>(&json).unwrap();
         let expected_error = Error::missing_type("Unknown");
 
         let ty = typed_data.encode_type().unwrap_err();

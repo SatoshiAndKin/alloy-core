@@ -42,7 +42,7 @@ derive_more = { workspace = true, optional = true, features = [
     "into_iterator",
 ] }
 serde = { workspace = true, optional = true }
-serde_json = { workspace = true, optional = true }
+sonic-rs = { workspace = true, optional = true }
 
 # arbitrary
 arbitrary = { workspace = true, optional = true }
@@ -52,7 +52,7 @@ proptest = { workspace = true, optional = true }
 criterion.workspace = true
 ethabi = "18"
 rand = { workspace = true, features = ["thread_rng"] }
-serde_json.workspace = true
+sonic-rs.workspace = true
 
 [features]
 default = ["std"]
@@ -62,14 +62,14 @@ std = [
     "alloy-sol-type-parser/std",
     "alloy-primitives/std",
     "serde?/std",
-    "serde_json?/std",
 ]
 eip712 = [
+    "std",
     "alloy-sol-types/eip712-serde",
     "alloy-sol-type-parser/eip712",
     "dep:derive_more",
     "dep:serde",
-    "dep:serde_json",
+    "dep:sonic-rs",
 ]
 arbitrary = [
     "std",

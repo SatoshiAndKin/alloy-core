@@ -223,7 +223,7 @@ mod tests {
             "type": "function"
         }"#;
 
-        let func: Function = serde_json::from_str(json).unwrap();
+        let func: Function = sonic_rs::from_str(json).unwrap();
         assert_eq!(2, func.inputs.len());
         assert_eq!(1, func.outputs.len());
         assert_eq!(func.signature(), "allowance(address,address)");

@@ -4,10 +4,11 @@ use alloc::{
     vec::Vec,
 };
 use alloy_primitives::{Address, Function, I256, U256, hex};
+use sonic_rs::{JsonContainerTrait, JsonValueTrait};
 
 impl DynSolType {
-    /// Coerce a [`serde_json::Value`] to a [`DynSolValue`] via this type.
-    pub fn coerce_json(&self, value: &serde_json::Value) -> Result<DynSolValue> {
+    /// Coerce a [`sonic_rs::Value`] to a [`DynSolValue`] via this type.
+    pub fn coerce_json(&self, value: &sonic_rs::Value) -> Result<DynSolValue> {
         let err = || Error::eip712_coerce(self, value);
         match self {
             Self::Bool
@@ -37,7 +38,7 @@ impl DynSolType {
         }
     }
 
-    fn coerce_json_simple(&self, value: &serde_json::Value) -> Option<DynSolValue> {
+    fn coerce_json_simple(&self, value: &sonic_rs::Value) -> Option<DynSolValue> {
         match self {
             Self::Bool => bool(value).map(DynSolValue::Bool),
             &Self::Int(n) => int(n, value).map(|x| DynSolValue::Int(x, n)),
@@ -52,11 +53,11 @@ impl DynSolType {
     }
 }
 
-fn bool(value: &serde_json::Value) -> Option<bool> {
+fn bool(value: &sonic_rs::Value) -> Option<bool> {
     value.as_bool().or_else(|| value.as_str().and_then(|s| s.parse().ok()))
 }
 
-fn int(n: usize, value: &serde_json::Value) -> Option<I256> {
+fn int(n: usize, value: &sonic_rs::Value) -> Option<I256> {
     (|| {
         if let Some(num) = value.as_i64() {
             return Some(I256::try_from(num).unwrap());
@@ -69,7 +70,7 @@ fn int(n: usize, value: &serde_json::Value) -> Option<I256> {
     .and_then(|x| (x.bits() <= n as u32).then_some(x))
 }
 
-fn uint(n: usize, value: &serde_json::Value) -> Option<U256> {
+fn uint(n: usize, value: &sonic_rs::Value) -> Option<U256> {
     (|| {
         if let Some(num) = value.as_u64() {
             return Some(U256::from(num));
@@ -79,7 +80,7 @@ fn uint(n: usize, value: &serde_json::Value) -> Option<U256> {
     .and_then(|x| (x.bit_len() <= n).then_some(x))
 }
 
-fn fixed_bytes(n: usize, value: &serde_json::Value) -> Option<Word> {
+fn fixed_bytes(n: usize, value: &sonic_rs::Value) -> Option<Word> {
     if let Some(Ok(buf)) = value.as_str().map(hex::decode) {
         if n <= Word::len_bytes() && buf.len() == n {
             let mut word = Word::ZERO;
@@ -92,19 +93,19 @@ fn fixed_bytes(n: usize, value: &serde_json::Value) -> Option<Word> {
     None
 }
 
-fn address(value: &serde_json::Value) -> Option<Address> {
+fn address(value: &sonic_rs::Value) -> Option<Address> {
     value.as_str().and_then(|s| s.parse().ok())
 }
 
-fn function(value: &serde_json::Value) -> Option<Function> {
+fn function(value: &sonic_rs::Value) -> Option<Function> {
     value.as_str().and_then(|s| s.parse().ok())
 }
 
-fn string(value: &serde_json::Value) -> Option<String> {
+fn string(value: &sonic_rs::Value) -> Option<String> {
     value.as_str().map(|s| s.to_string())
 }
 
-fn bytes(value: &serde_json::Value) -> Option<Vec<u8>> {
+fn bytes(value: &sonic_rs::Value) -> Option<Vec<u8>> {
     if let Some(s) = value.as_str() {
         return hex::decode(s).ok();
     }
@@ -117,16 +118,18 @@ fn bytes(value: &serde_json::Value) -> Option<Vec<u8>> {
     Some(vec)
 }
 
-fn tuple(inner: &[DynSolType], value: &serde_json::Value) -> Option<Result<Vec<DynSolValue>>> {
+fn tuple(inner: &[DynSolType], value: &sonic_rs::Value) -> Option<Result<Vec<DynSolValue>>> {
     if let Some(arr) = value.as_array() {
         if inner.len() == arr.len() {
-            return Some(core::iter::zip(arr, inner).map(|(v, t)| t.coerce_json(v)).collect());
+            return Some(
+                core::iter::zip(arr.iter(), inner).map(|(v, t)| t.coerce_json(v)).collect(),
+            );
         }
     }
     None
 }
 
-fn array(inner: &DynSolType, value: &serde_json::Value) -> Option<Result<Vec<DynSolValue>>> {
+fn array(inner: &DynSolType, value: &sonic_rs::Value) -> Option<Result<Vec<DynSolValue>>> {
     if let Some(arr) = value.as_array() {
         return Some(arr.iter().map(|v| inner.coerce_json(v)).collect());
     }
@@ -136,7 +139,7 @@ fn array(inner: &DynSolType, value: &serde_json::Value) -> Option<Result<Vec<Dyn
 fn fixed_array(
     inner: &DynSolType,
     n: usize,
-    value: &serde_json::Value,
+    value: &sonic_rs::Value,
 ) -> Option<Result<Vec<DynSolValue>>> {
     if let Some(arr) = value.as_array() {
         if arr.len() == n {
@@ -150,7 +153,7 @@ pub(crate) fn custom_struct(
     name: &str,
     prop_names: &[String],
     inner: &[DynSolType],
-    value: &serde_json::Value,
+    value: &sonic_rs::Value,
 ) -> Result<DynSolValue> {
     if let Some(map) = value.as_object() {
         let mut tuple = vec![];
@@ -189,7 +192,7 @@ pub(crate) fn custom_struct(
 mod tests {
     use super::*;
     use alloc::{borrow::ToOwned, boxed::Box, string::ToString};
-    use serde_json::json;
+    use sonic_rs::json;
 
     #[test]
     fn test_bytes_num_array() {
@@ -207,7 +210,7 @@ mod tests {
 
     #[test]
     fn int_coerces_json_number_above_i64_max() {
-        // serde_json stores this as a u64 (it exceeds i64::MAX), but it is a valid
+        // sonic_rs stores this as a u64 (it exceeds i64::MAX), but it is a valid
         // positive int128. The number form must coerce the same as the string form.
         let n: u64 = 9223372036854775808; // 2^63
         let ty = DynSolType::Int(128);
@@ -263,7 +266,7 @@ mod tests {
                 })),
             ],
         };
-        let top = j.as_object().unwrap().get("message").unwrap();
+        let top = j.get("message").unwrap();
 
         assert_eq!(
             ty.coerce_json(top),

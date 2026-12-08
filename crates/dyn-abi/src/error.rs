@@ -150,7 +150,7 @@ impl Error {
     }
 
     #[cfg(feature = "eip712")]
-    pub(crate) fn eip712_coerce(expected: &crate::DynSolType, actual: &serde_json::Value) -> Self {
+    pub(crate) fn eip712_coerce(expected: &crate::DynSolType, actual: &sonic_rs::Value) -> Self {
         #[allow(unused_imports)]
         use alloc::string::ToString;
         Self::TypeMismatch { expected: expected.to_string(), actual: actual.to_string() }
