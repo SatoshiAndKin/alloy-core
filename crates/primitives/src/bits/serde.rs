@@ -79,25 +79,25 @@ mod tests {
     #[test]
     fn serde() {
         let bytes = FixedBytes([0, 0, 0, 0, 1, 35, 69, 103, 137, 171, 205, 239]);
-        let ser = serde_json::to_string(&bytes).unwrap();
+        let ser = sonic_rs::to_string(&bytes).unwrap();
         assert_eq!(ser, "\"0x000000000123456789abcdef\"");
-        assert_eq!(serde_json::from_str::<FixedBytes<12>>(&ser).unwrap(), bytes);
+        assert_eq!(sonic_rs::from_str::<FixedBytes<12>>(&ser).unwrap(), bytes);
 
-        let val = serde_json::to_value(bytes).unwrap();
-        assert_eq!(val, serde_json::json! {"0x000000000123456789abcdef"});
-        assert_eq!(serde_json::from_value::<FixedBytes<12>>(val).unwrap(), bytes);
+        let val = sonic_rs::to_value(&bytes).unwrap();
+        assert_eq!(val, sonic_rs::json! {"0x000000000123456789abcdef"});
+        assert_eq!(sonic_rs::from_value::<FixedBytes<12>>(&val).unwrap(), bytes);
     }
 
     #[test]
     fn serde_num_array() {
-        let json = serde_json::json! {{"fixed": [0,1,2,3,4]}};
+        let json = sonic_rs::json! {{"fixed": [0,1,2,3,4]}};
 
         assert_eq!(
-            serde_json::from_value::<TestCase<5>>(json.clone()).unwrap().fixed,
+            sonic_rs::from_value::<TestCase<5>>(&json).unwrap().fixed,
             FixedBytes([0, 1, 2, 3, 4])
         );
 
-        let e = serde_json::from_value::<TestCase<4>>(json).unwrap_err();
+        let e = sonic_rs::from_value::<TestCase<4>>(&json).unwrap_err();
         let es = e.to_string();
         assert!(es.contains("invalid length 5, expected exactly 4 bytes"), "{es}");
     }

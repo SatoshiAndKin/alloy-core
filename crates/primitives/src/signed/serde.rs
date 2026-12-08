@@ -81,12 +81,12 @@ mod tests {
     ];
 
     #[test]
-    fn serde_json_roundtrip() {
+    fn json_roundtrip() {
         for val in TEST_VALS {
             let signed = I256::from_str(val).unwrap();
-            let ser = serde_json::to_string(&signed).unwrap();
-            assert_eq!(serde_json::from_str::<I256>(&ser).unwrap(), signed);
-            assert_eq!(serde_json::from_str::<I256>(&format!("\"{val}\"")).unwrap(), signed);
+            let ser = sonic_rs::to_string(&signed).unwrap();
+            assert_eq!(sonic_rs::from_str::<I256>(&ser).unwrap(), signed);
+            assert_eq!(sonic_rs::from_str::<I256>(&format!("\"{val}\"")).unwrap(), signed);
         }
     }
 

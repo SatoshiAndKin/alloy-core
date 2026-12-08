@@ -119,7 +119,7 @@ sqlx-postgres = { workspace = true, optional = true }
 bcs.workspace = true
 bincode.workspace = true
 criterion.workspace = true
-serde_json.workspace = true
+sonic-rs.workspace = true
 
 [features]
 default = ["std", "map", "map-foldhash"]

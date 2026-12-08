@@ -74,21 +74,21 @@ mod tests {
     #[test]
     fn serde() {
         let bytes = Bytes::from_static(&[1, 35, 69, 103, 137, 171, 205, 239]);
-        let ser = serde_json::to_string(&bytes).unwrap();
+        let ser = sonic_rs::to_string(&bytes).unwrap();
         assert_eq!(ser, "\"0x0123456789abcdef\"");
-        assert_eq!(serde_json::from_str::<Bytes>(&ser).unwrap(), bytes);
+        assert_eq!(sonic_rs::from_str::<Bytes>(&ser).unwrap(), bytes);
 
-        let val = serde_json::to_value(&bytes).unwrap();
-        assert_eq!(val, serde_json::json! {"0x0123456789abcdef"});
-        assert_eq!(serde_json::from_value::<Bytes>(val).unwrap(), bytes);
+        let val = sonic_rs::to_value(&bytes).unwrap();
+        assert_eq!(val, sonic_rs::json! {"0x0123456789abcdef"});
+        assert_eq!(sonic_rs::from_value::<Bytes>(&val).unwrap(), bytes);
     }
 
     #[test]
     fn serde_num_array() {
-        let json = serde_json::json! {{"variable": [0,1,2,3,4]}};
+        let json = sonic_rs::json! {{"variable": [0,1,2,3,4]}};
 
         assert_eq!(
-            serde_json::from_value::<TestCase>(json).unwrap().variable,
+            sonic_rs::from_value::<TestCase>(&json).unwrap().variable,
             Bytes::from_static(&[0, 1, 2, 3, 4])
         );
     }

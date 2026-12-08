@@ -45,7 +45,7 @@ derive_more.workspace = true
 paste.workspace = true
 pretty_assertions.workspace = true
 serde = { workspace = true, features = ["derive"] }
-serde_json.workspace = true
+sonic-rs.workspace = true
 
 proptest.workspace = true
 rustversion = "1.0"
