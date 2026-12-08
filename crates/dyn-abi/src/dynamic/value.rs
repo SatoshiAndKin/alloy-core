@@ -22,7 +22,7 @@ macro_rules! as_fixed_seq {
 
 /// A dynamic Solidity value.
 ///
-/// It is broadly similar to `serde_json::Value` in that it is an enum of
+/// It is broadly similar to `sonic_rs::Value` in that it is an enum of
 /// possible types, and the user must inspect and disambiguate.
 ///
 /// # Examples

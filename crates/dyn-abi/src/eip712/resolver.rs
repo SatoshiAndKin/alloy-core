@@ -566,7 +566,7 @@ mod tests {
     use super::*;
     use alloc::boxed::Box;
     use alloy_sol_types::sol;
-    use serde_json::json;
+    use sonic_rs::json;
 
     #[test]
     fn it_detects_cycles() {
@@ -809,6 +809,6 @@ mod tests {
             ]
         });
 
-        let _result: Resolver = serde_json::from_value(json).unwrap();
+        let _result: Resolver = sonic_rs::from_value(&json).unwrap();
     }
 }
