@@ -11,8 +11,10 @@ on:
 permissions: {}
 
 jobs:
+  # Forks must provision EVENTS_KEY, EVENTS_CERT and EVENTS_ARGS before opting in.
   audit:
     if: >-
+      (github.repository == 'alloy-rs/core' || vars.CYCLOPS_AUDIT_ENABLED == 'true') &&
       contains(fromJSON('["pull_request","pull_request_target"]'), github.event_name) &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       (
@@ -39,6 +41,7 @@ jobs:
 
   audit-comment:
     if: >-
+      (github.repository == 'alloy-rs/core' || vars.CYCLOPS_AUDIT_ENABLED == 'true') &&
       github.event_name == 'issue_comment' &&
       github.event.issue.pull_request &&
       (
